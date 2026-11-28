@@ -18,6 +18,8 @@ gameover_img db 'gameover.raw', 0
 lblscore_img db 'lblscore.raw', 0
 lbltime_img db 'lbltime.raw', 0
 end_bg db 'start.raw', 0 ; reuses the same start bg 
+; game logo
+logo_img: db 'logo.raw', 0
 
 ; menu options and their offsets in the sprite segment
 start_selected db 'startsel.raw', 0 ; each of start and exit are 96 x 28 = 2688 bytes
@@ -89,7 +91,15 @@ LBL_SZ equ LBL_W * LBL_H
 gameover_offset equ digits_offset + DIGITS_TOTAL ; digits total is the size, so we move to the offset after digits
 lblscore_offset equ gameover_offset + GAMEOVER_SZ
 lbltime_offset equ lblscore_offset + LBL_SZ
-
+; logo 
+LOGO_W equ 144
+LOGO_H equ 46
+LOGO_SZ equ LOGO_W * LOGO_H
+logo_offset equ lbltime_offset + LBL_SZ
+logo_desc dw logo_offset, LOGO_W, LOGO_H
+LOGO_X equ 78 ; a bit left of center so it clears the planet in the background
+LOGO_Y equ 14 ; ends at y = 60, the menu starts at y = 69
+; logo end lol
 gameover_desc dw gameover_offset, GAMEOVER_W, GAMEOVER_H
 lblscore_desc dw lblscore_offset, LBL_W, LBL_H
 lbltime_desc dw lbltime_offset, LBL_W, LBL_H
@@ -135,7 +145,7 @@ kbhooked: db 0
 MAX_OBJ equ 4
 SPAWN_GAP equ 40 ; this is vertical gap
 FALL_SPEED equ 2 ; 2 pixels per frame
-POINTS_PER_TYPE equ 10 ; fuel 1 gives 10 points, fuel 2 gives 20, fuel 3 gives 30
+POINTS_PER_TYPE equ 5 ; fuel 1 gives 5 points, fuel 2 gives 10, fuel 3 gives 15
 seed: dw 0 ; for random number generator
 
 obj_x times MAX_OBJ dw 0 ; x positions of 4 objects
@@ -947,6 +957,19 @@ load_menu:
     mov bp, exitdim_offset
     mov cx, 2688
     call load_file
+
+; drawing the logo
+
+    mov ax, [sprseg]
+    mov dx, logo_img
+    mov bp, logo_offset
+    mov cx, LOGO_SZ
+    call load_file
+
+    push word logo_desc
+    push word LOGO_X
+    push word LOGO_Y
+    call draw_sprite
 
 show_menu:
     mov ax, [sprseg]
